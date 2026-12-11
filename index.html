@@ -1,0 +1,209 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cipher App</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: #000;
+    }
+
+    #rain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .splash {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #ffffff;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      animation: fadeIn 1.2s ease;
+      background: radial-gradient(ellipse at 50% 85%, rgba(110, 100, 255, 0.22), transparent 55%);
+      z-index: 1;
+    }
+
+    /* Scan line */
+    .splash::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 120px;
+      background: linear-gradient(transparent, rgba(167, 156, 255, 0.12), transparent);
+      border-bottom: 1px solid rgba(190, 180, 255, 0.25);
+      animation: scan 4s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Neeche ka silver disc */
+    .splash::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 8vh;
+      width: min(620px, 90vw);
+      height: 180px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background:
+        radial-gradient(ellipse closest-side,
+          #000 0 20%,
+          rgba(255,255,255,0.8) 21% 22%,
+          #0a0b10 23% 40%,
+          rgba(255,255,255,0.35) 41% 42%,
+          #1a1c26 43% 70%,
+          #0a0b10 100%);
+      box-shadow:
+        0 18px 30px -10px rgba(120, 110, 255, 0.5),
+        0 0 60px rgba(255, 255, 255, 0.1);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .splash h1,
+    .splash p,
+    .splash .enter {
+      position: relative;
+      z-index: 2;
+    }
+
+    .splash h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 300;
+      letter-spacing: 12px;
+      margin: 0 0 10px;
+      background: linear-gradient(90deg, #ffffff, #cfd2ff, #ffffff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(167, 156, 255, 0.6));
+      animation: glitch 2.5s infinite;
+    }
+
+    .splash p {
+      letter-spacing: 4px;
+      margin: 0 0 34px;
+      color: #b4b8c4;
+      text-transform: uppercase;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    #typed::after {
+      content: "_";
+      animation: blink 0.8s steps(1) infinite;
+      color: #b9b1ff;
+    }
+
+    .enter {
+      background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05));
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 12px 44px;
+      font-family: inherit;
+      letter-spacing: 6px;
+      cursor: pointer;
+      border-radius: 40px;
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.08);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .enter:hover {
+      border-color: rgba(190, 180, 255, 0.95);
+      box-shadow: 0 0 30px rgba(140, 130, 255, 0.55);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes scan { from { top: -120px; } to { top: 100%; } }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 18px 30px -10px rgba(120,110,255,0.4), 0 0 40px rgba(255,255,255,0.06); }
+      50% { box-shadow: 0 18px 40px -8px rgba(140,130,255,0.8), 0 0 80px rgba(255,255,255,0.16); }
+    }
+    @keyframes glitch {
+      0%, 90%, 100% { transform: translate(0); }
+      92% { transform: translate(-3px, 2px); }
+      94% { transform: translate(3px, -2px); }
+      96% { transform: translate(-2px, 0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="rain"></canvas>
+
+  <div class="splash">
+    <h1>CIPHER APP</h1>
+    <p><span id="typed"></span></p>
+    <button class="enter" id="enterBtn">ENTER</button>
+  </div>
+
+  <script>
+    // Enter dabane par hi members page khulega
+    document.getElementById("enterBtn").onclick = function () {
+      window.location.href = "members.html";
+    };
+
+    // Typing effect
+    var text = "Encrypt. Decrypt. Secure.";
+    var i = 0;
+    var typed = document.getElementById("typed");
+    function type() {
+      if (i <= text.length) {
+        typed.textContent = text.slice(0, i);
+        i++;
+        setTimeout(type, 90);
+      }
+    }
+    type();
+
+    // Cyber rain (girte hue characters)
+    var canvas = document.getElementById("rain");
+    var ctx = canvas.getContext("2d");
+    var chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@*+<>".split("");
+    var size = 16;
+    var drops = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      var cols = Math.floor(canvas.width / size);
+      drops = [];
+      for (var c = 0; c < cols; c++) drops[c] = Math.random() * -50;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function draw() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = size + "px 'Courier New', monospace";
+      for (var c = 0; c < drops.length; c++) {
+        var ch = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillStyle = Math.random() > 0.97 ? "#ffffff" : "rgba(167, 156, 255, 0.55)";
+        ctx.fillText(ch, c * size, drops[c] * size);
+        if (drops[c] * size > canvas.height && Math.random() > 0.975) drops[c] = 0;
+        drops[c]++;
+      }
+    }
+    setInterval(draw, 55);
+  </script>
+</body>
+</html>

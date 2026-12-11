@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cipher Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="rain"></canvas>
+
+  <div class="container">
+    <a href="members.html" class="back">&larr; Back to Members</a>
+    <h1 id="heading">Cipher App</h1>
+
+    <label for="text">Enter Text</label>
+    <textarea id="text"></textarea>
+
+    <label for="algo">Select Algorithm</label>
+    <select id="algo">
+      <option value="caesar">Caesar</option>
+      <option value="vigenere">Vigenère</option>
+      <option value="xor">XOR</option>
+      <option value="columnar">Columnar Transposition</option>
+      <option value="hill">Hill (2x2)</option>
+    </select>
+
+    <label for="key">Enter Key</label>
+    <input type="text" id="key">
+    <p id="hint"></p>
+
+    <button id="encBtn">Encrypt</button>
+    <button id="decBtn">Decrypt</button>
+
+    <h3>Result</h3>
+    <div id="result"></div>
+  </div>
+
+  <script src="script.js"></script>
+
+  <script>
+    var canvas = document.getElementById("rain");
+    var ctx = canvas.getContext("2d");
+    var chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@*+<>".split("");
+    var size = 16;
+    var drops = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      var cols = Math.floor(canvas.width / size);
+      drops = [];
+      for (var c = 0; c < cols; c++) drops[c] = Math.random() * -50;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function draw() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = size + "px 'Courier New', monospace";
+      for (var c = 0; c < drops.length; c++) {
+        var ch = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillStyle = Math.random() > 0.97 ? "#ffffff" : "rgba(167, 156, 255, 0.45)";
+        ctx.fillText(ch, c * size, drops[c] * size);
+        if (drops[c] * size > canvas.height && Math.random() > 0.975) drops[c] = 0;
+        drops[c]++;
+      }
+    }
+    setInterval(draw, 55);
+  </script>
+</body>
+</html>
