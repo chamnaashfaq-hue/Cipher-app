@@ -94,13 +94,20 @@ function hill(text, key, dir) {
 
 // ---------- Buttons ----------
 const hints = {
-  caesar: "Key: number, jaise 3",
-  vigenere: "Key: word, jaise LEMON",
-  xor: "Key: koi bhi text. Encrypt ka output hex hota hai, decrypt ke liye wahi hex paste karein.",
-  columnar: "Key: word, jaise ZEBRA. Spaces hat jate hain, padding mein X lagta hai.",
-  hill: "Key: 4 letters, jaise GYBN. Sirf letters, padding mein X lagta hai."
+  caesar: "Key: a number, e.g. 3",
+  vigenere: "Key: a word (letters only), e.g. LEMON",
+  xor: "Key: any text. Encrypt gives hex output; to decrypt, paste the same hex.",
+  columnar: "Key: a word, e.g. ZEBRA. Spaces are removed and X is used for padding.",
+  hill: "Key: 4 letters, e.g. DDCF. Letters only, X is used for padding."
 };
-const names = { caesar: "Caesar Cipher", vigenere: "Vigenère Cipher", xor: "XOR Cipher", columnar: "Columnar Transposition", hill: "Hill Cipher (2x2)" };
+
+const names = {
+  caesar: "Caesar Cipher",
+  vigenere: "Vigenère Cipher",
+  xor: "XOR Cipher",
+  columnar: "Columnar Transposition",
+  hill: "Hill Cipher (2x2)"
+};
 
 function run(dir) {
   try {
